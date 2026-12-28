@@ -5,5 +5,5 @@ maxWarnings = 0
 [fmt]
 ignorePatterns = [
   "CHANGELOG.md", # written by Changesets
-  "packages/conformance/bench/corpora", # 9 MB of data
+  "packages/conformance/corpora/*.json", # 9 MB of data
 ]

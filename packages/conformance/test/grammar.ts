@@ -1,22 +1,6 @@
-// Grammar-based differential fuzz vs tailwind-merge, run against dist/.
-// Iterations: FUZZ_ITERS env (default 100000; CI uses 300000).
-import { twMerge } from "cn";
-import { twMerge as ref } from "tailwind-merge";
+import type { Pick } from "../random.ts";
 
-const ITERS = Number(process.env.FUZZ_ITERS ?? 100000);
-
-let seed = 0x5eed1234;
-const rnd = () => {
-  seed ^= seed << 13;
-  seed >>>= 0;
-  seed ^= seed >> 17;
-  seed ^= seed << 5;
-  seed >>>= 0;
-  return seed / 0x100000000;
-};
-const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-
-const variants = [
+const variants: string[] = [
   "hover",
   "focus",
   "active",
@@ -57,7 +41,7 @@ const variants = [
   "nth-3",
   "nth-last-[2n]",
 ];
-const bases = [
+const bases: string[] = [
   "p",
   "px",
   "py",
@@ -135,7 +119,7 @@ const bases = [
   "perspective",
   "transform",
 ];
-const values = [
+const values: string[] = [
   "0",
   "1",
   "2",
@@ -175,7 +159,7 @@ const values = [
   "[600]",
   "video",
 ];
-const standalone = [
+const standalone: string[] = [
   "flex",
   "block",
   "grid",
@@ -217,57 +201,33 @@ const standalone = [
   "x",
 ];
 
-const mkToken = () => {
-  const r = rnd();
-  let base;
-  if (r < 0.25) base = pick(standalone);
-  else {
-    base = pick(bases) + "-" + pick(values);
-    if (rnd() < 0.1) base = "-" + base;
+const createClass = (random: () => number, pick: Pick): string => {
+  let utility = pick(standalone);
+  if (random() < 0.75) {
+    utility = `${pick(bases)}-${pick(values)}`;
+    if (random() < 0.1) utility = `-${utility}`;
   }
-  if (rnd() < 0.12) base = rnd() < 0.5 ? "!" + base : base + "!";
-  if (rnd() < 0.12) base += "/" + pick(["50", "75", "7", "[0.5]", "x"]);
-  let prefix = "";
-  const nv = rnd() < 0.55 ? 0 : rnd() < 0.8 ? 1 : rnd() < 0.9 ? 2 : 3;
-  for (let i = 0; i < nv; i++) prefix += pick(variants) + ":";
-  return prefix + base;
+  if (random() < 0.12) utility = random() < 0.5 ? `!${utility}` : `${utility}!`;
+  if (random() < 0.12) utility += `/${pick(["50", "75", "7", "[0.5]", "x"])}`;
+  const count = pick([0, 0, 0, 0, 0, 1, 1, 1, 2, 3]);
+  return (
+    Array.from({ length: count }, () => `${pick(variants)}:`).join("") + utility
+  );
 };
 
-let fail = 0;
-for (let i = 0; i < ITERS; i++) {
-  const len = 1 + Math.floor(rnd() * 9);
-  const parts = [];
-  for (let k = 0; k < len; k++) parts.push(mkToken());
-  // occasionally messy whitespace
-  const sep =
-    rnd() < 0.03
-      ? "  "
-      : rnd() < 0.02
-        ? "\t"
-        : rnd() < 0.01
-          ? pick([
-              "\u00a0",
-              "\u3000",
-              "\u2028",
-              "\ufeff",
-              "\u2003",
-              "\u205f",
-              "\u1680",
-            ])
-          : " ";
-  const s =
-    (rnd() < 0.02 ? " " : "") + parts.join(sep) + (rnd() < 0.02 ? "\n" : "");
-  const expected = ref(s);
-  const actual = twMerge(s);
-  if (expected !== actual) {
-    fail++;
-    if (fail <= 25) {
-      console.log("DIFF input   =", JSON.stringify(s));
-      console.log("     twMerge =", JSON.stringify(expected));
-      console.log("     cn      =", JSON.stringify(actual));
-    }
-  }
-}
+const spaces = [
+  "  ",
+  "\t",
+  "\n",
+  "\u00a0",
+  "\u3000",
+  "\u2028",
+  "\ufeff",
+  "\u2003",
+];
 
-console.log(`fuzz: ${ITERS} cases, ${fail} mismatches`);
-process.exit(fail > 0 ? 1 : 0);
+/** A string of up to 9 random classes. Most are valid, some make no sense. */
+export const createClasses = (random: () => number, pick: Pick): string =>
+  Array.from({ length: 1 + Math.floor(random() * 9) }, () =>
+    createClass(random, pick),
+  ).join(random() < 0.05 ? pick(spaces) : " ");

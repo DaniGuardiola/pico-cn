@@ -1,23 +1,5 @@
-// Differential correctness suite vs tailwind-merge (the reference semantics),
-// run against the BUILT package (dist/). Run: node tests/correctness.mjs
-import { cn, twMerge } from "cn";
-import { twMerge as ref } from "tailwind-merge";
-
-let pass = 0;
-let fail = 0;
-const failures = [];
-const check = (input) => {
-  const expected = ref(input);
-  const actual = twMerge(input);
-  if (expected === actual) pass++;
-  else {
-    fail++;
-    if (failures.length < 50) failures.push({ input, expected, actual });
-  }
-};
-
-// ---------- 1. hand batteries -------------------------------------------------
-const batteries = {
+/** Hand-written cases, by the feature they cover. */
+export const cases: Record<string, string[]> = {
   basic: [
     "px-2 px-4",
     "p-2 px-4",
@@ -231,10 +213,9 @@ const batteries = {
     "p-tiny p-2",
   ],
 };
-for (const cases of Object.values(batteries)) for (const c of cases) check(c);
 
-// ---------- 2. pairwise pool ---------------------------------------------------
-const pool = [
+/** Common utilities. The tests try every pair. */
+export const commonClasses: string[] = [
   "p-1",
   "px-2",
   "py-3",
@@ -391,64 +372,10 @@ const pool = [
   "text-shadow-sm",
   "mask-t-from-50%",
 ];
-for (const a of pool) for (const b of pool) check(a + " " + b);
 
-// with a shared variant prefix
-const prefixes = [
-  "hover:",
-  "md:",
-  "dark:hover:",
-  "data-[state=open]:",
-  "*:",
-  "group-hover/x:",
-];
-for (const pre of prefixes) {
-  for (let i = 0; i < pool.length; i += 7) {
-    for (let j = 0; j < pool.length; j += 11) {
-      check(pre + pool[i] + " " + pre + pool[j]);
-    }
-  }
-}
-
-// ---------- 3. permutations of conflicting trios --------------------------------
-const trios = [
-  ["inset-1", "inset-x-2", "left-3"],
-  ["border-2", "border-x-4", "border-l-8"],
-  ["p-1", "!p-2", "p-3!"],
-  ["rounded", "rounded-t-lg", "rounded-tl-sm"],
-  ["m-1", "mx-2", "ml-3"],
-  ["text-lg", "text-lg/7", "leading-6"],
-  ["w-1", "size-2", "h-3"],
-  ["touch-auto", "touch-pan-x", "touch-pinch-zoom"],
-  ["scroll-m-1", "scroll-mx-2", "scroll-ml-3"],
-  ["translate-none", "translate-x-1", "translate-y-2"],
-  ["overflow-auto", "overflow-x-clip", "line-clamp-3"],
-  ["flex-1", "basis-2", "grow-0"],
-];
-const permute = (arr) =>
-  arr.length <= 1
-    ? [arr]
-    : arr.flatMap((x, i) =>
-        permute([...arr.slice(0, i), ...arr.slice(i + 1)]).map((p) => [
-          x,
-          ...p,
-        ]),
-      );
-for (const trio of trios)
-  for (const perm of permute(trio)) check(perm.join(" "));
-
-// ---------- 4. seeded fuzz -------------------------------------------------------
-let seed = 0xdecafbad;
-const rnd = () => {
-  seed ^= seed << 13;
-  seed >>>= 0;
-  seed ^= seed >> 17;
-  seed ^= seed << 5;
-  seed >>>= 0;
-  return seed / 0x100000000;
-};
-const fuzzPool = [
-  ...pool,
+/** Common utilities plus variants, important marks and arbitrary values. */
+export const mixedClasses: string[] = [
+  ...commonClasses,
   "p-[7px]",
   "w-[calc(100%-2rem)]",
   "bg-[#fff]",
@@ -475,56 +402,28 @@ const fuzzPool = [
   "rotate-y-45",
   "perspective-near",
 ];
-for (let iter = 0; iter < 30000; iter++) {
-  const len = 1 + Math.floor(rnd() * 10);
-  const parts = [];
-  for (let k = 0; k < len; k++)
-    parts.push(fuzzPool[Math.floor(rnd() * fuzzPool.length)]);
-  check(parts.join(" "));
-}
 
-// ---------- 5. idempotence -------------------------------------------------------
-let idemFail = 0;
-for (let iter = 0; iter < 3000; iter++) {
-  const len = 2 + Math.floor(rnd() * 8);
-  const parts = [];
-  for (let k = 0; k < len; k++)
-    parts.push(fuzzPool[Math.floor(rnd() * fuzzPool.length)]);
-  const s = parts.join(" ");
-  const once = twMerge(s);
-  if (twMerge(once) !== once) idemFail++;
-}
+export const variants: string[] = [
+  "hover:",
+  "md:",
+  "dark:hover:",
+  "data-[state=open]:",
+  "*:",
+  "group-hover/x:",
+];
 
-// ---------- 6. cn join semantics (clsx parity shapes) ----------------------------
-let joinFail = 0;
-const expectCn = (args, expected) => {
-  const actual = cn(...args);
-  if (actual !== expected) {
-    joinFail++;
-    console.log("CN   args    =", JSON.stringify(args));
-    console.log("     expected=", JSON.stringify(expected));
-    console.log("     actual  =", JSON.stringify(actual));
-  }
-};
-expectCn(["p-2", "p-4"], "p-4");
-expectCn(["p-2", false, null, undefined, 0, "", "px-3"], "p-2 px-3");
-expectCn([["p-2", ["px-3", { "py-1": true, hidden: false }]]], "p-2 px-3 py-1");
-// cn merges after joining: flex and block conflict (display), block wins
-expectCn([{ flex: true, block: 1, grid: 0 }], "block");
-expectCn([1, 2], "1 2");
-expectCn([], "");
-expectCn([[]], "");
-expectCn([{ "p-2": true }, "p-4"], "p-4");
-expectCn([() => {}], ""); // functions are truthy non-string objects → object path, no keys… but arrow has no enumerable keys
-
-// ---------- report ---------------------------------------------------------------
-console.log(
-  `pass: ${pass}  fail: ${fail}  (${((100 * pass) / (pass + fail)).toFixed(3)}%)`,
-);
-console.log(`idempotence failures: ${idemFail}, cn-join failures: ${joinFail}`);
-for (const f of failures) {
-  console.log("DIFF input   =", JSON.stringify(f.input));
-  console.log("     twMerge =", JSON.stringify(f.expected));
-  console.log("     cn      =", JSON.stringify(f.actual));
-}
-process.exit(fail > 0 || idemFail > 0 || joinFail > 0 ? 1 : 0);
+/** Classes that overlap. The tests try every order. */
+export const overlapping: string[][] = [
+  ["inset-1", "inset-x-2", "left-3"],
+  ["border-2", "border-x-4", "border-l-8"],
+  ["p-1", "!p-2", "p-3!"],
+  ["rounded", "rounded-t-lg", "rounded-tl-sm"],
+  ["m-1", "mx-2", "ml-3"],
+  ["text-lg", "text-lg/7", "leading-6"],
+  ["w-1", "size-2", "h-3"],
+  ["touch-auto", "touch-pan-x", "touch-pinch-zoom"],
+  ["scroll-m-1", "scroll-mx-2", "scroll-ml-3"],
+  ["translate-none", "translate-x-1", "translate-y-2"],
+  ["overflow-auto", "overflow-x-clip", "line-clamp-3"],
+  ["flex-1", "basis-2", "grow-0"],
+];

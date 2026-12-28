@@ -9,7 +9,6 @@
   "scripts": {
     "bench": "bun run --cwd packages/conformance bench",
     "bench:corpus": "bun run --cwd packages/conformance bench:corpus",
-    "build": "bun run --cwd packages/cn build",
     "check:package": "bun run --cwd packages/cn check:package",
     "size": "bun run --cwd packages/conformance size"
   },

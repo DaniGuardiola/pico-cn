@@ -4,18 +4,13 @@
   "description": "Tests, size limit and benchmarks that compare pico-cn with clsx and tailwind-merge. Never published.",
   "type": "module",
   "scripts": {
-    "bench": "node bench/bench.mjs",
-    "bench:corpus": "node bench/corpus.mjs",
-    "size": "node scripts/size.mjs",
-    "test": "node tests/correctness.mjs && node tests/fuzz.mjs && node tests/join.mjs"
-  },
-  "dependencies": {
-    "cn": "workspace:pico-cn@*"
+    "bench": "node bench/bench.ts",
+    "bench:corpus": "node bench/corpus.ts",
+    "size": "bun size.ts"
   },
   "devDependencies": {
-    "clsx": "^2.1.1",
-    "cnfast": "0.2.0",
-    "esbuild": "^0.25.0",
-    "tailwind-merge": "3.6.0"
+    "clsx": "2.1.1",
+    "cn": "0.5.2",
+    "tailwind-merge": "3.7.3"
   }
 }

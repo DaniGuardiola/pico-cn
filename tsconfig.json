@@ -16,10 +16,5 @@
 
     "noEmit": true
   },
-  "include": [
-    "packages/*/src",
-    "packages/*/test",
-    "packages/*/bench",
-    "packages/*/scripts"
-  ]
+  "include": ["packages/cn/src", "packages/cn/test", "packages/conformance"]
 }
