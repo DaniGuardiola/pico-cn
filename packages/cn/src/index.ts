@@ -1,14 +1,16 @@
-import { clsx, twJoin } from "./join.ts"
-import { mergeString } from "./pico.ts"
-import type { ClassNameValue, ClassValue } from "./types.ts"
+import { clsx, twJoin } from "./join.ts";
+import { mergeString } from "./pico.ts";
+import type { ClassNameValue, ClassValue } from "./types.ts";
 
 /** Joins class names like `clsx`, then removes the Tailwind classes that a later one overrides. */
-export const cn = (...inputs: ClassValue[]): string => mergeString(clsx(...inputs))
+export const cn = (...inputs: ClassValue[]): string =>
+  mergeString(clsx(...inputs));
 
 /** Like tailwind-merge's `twMerge`: takes strings and nested arrays, but not objects. */
-export const twMerge = (...inputs: ClassNameValue[]): string => mergeString(twJoin(...inputs))
+export const twMerge = (...inputs: ClassNameValue[]): string =>
+  mergeString(twJoin(...inputs));
 
-export { clsx, twJoin }
+export { clsx, twJoin };
 
 export type {
   ClassArray,
@@ -16,4 +18,4 @@ export type {
   ClassNameArray,
   ClassNameValue,
   ClassValue,
-} from "./types.ts"
+} from "./types.ts";

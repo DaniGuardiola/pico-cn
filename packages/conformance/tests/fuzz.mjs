@@ -1,20 +1,20 @@
 // Grammar-based differential fuzz vs tailwind-merge, run against dist/.
 // Iterations: FUZZ_ITERS env (default 100000; CI uses 300000).
-import { twMerge } from "cn"
-import { twMerge as ref } from "tailwind-merge"
+import { twMerge } from "cn";
+import { twMerge as ref } from "tailwind-merge";
 
-const ITERS = Number(process.env.FUZZ_ITERS ?? 100000)
+const ITERS = Number(process.env.FUZZ_ITERS ?? 100000);
 
-let seed = 0x5eed1234
+let seed = 0x5eed1234;
 const rnd = () => {
-  seed ^= seed << 13
-  seed >>>= 0
-  seed ^= seed >> 17
-  seed ^= seed << 5
-  seed >>>= 0
-  return seed / 0x100000000
-}
-const pick = (arr) => arr[Math.floor(rnd() * arr.length)]
+  seed ^= seed << 13;
+  seed >>>= 0;
+  seed ^= seed >> 17;
+  seed ^= seed << 5;
+  seed >>>= 0;
+  return seed / 0x100000000;
+};
+const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
 
 const variants = [
   "hover",
@@ -56,7 +56,7 @@ const variants = [
   "@lg/main",
   "nth-3",
   "nth-last-[2n]",
-]
+];
 const bases = [
   "p",
   "px",
@@ -134,7 +134,7 @@ const bases = [
   "rotate-x",
   "perspective",
   "transform",
-]
+];
 const values = [
   "0",
   "1",
@@ -174,7 +174,7 @@ const values = [
   "serif",
   "[600]",
   "video",
-]
+];
 const standalone = [
   "flex",
   "block",
@@ -215,29 +215,29 @@ const standalone = [
   "-",
   "!",
   "x",
-]
+];
 
 const mkToken = () => {
-  const r = rnd()
-  let base
-  if (r < 0.25) base = pick(standalone)
+  const r = rnd();
+  let base;
+  if (r < 0.25) base = pick(standalone);
   else {
-    base = pick(bases) + "-" + pick(values)
-    if (rnd() < 0.1) base = "-" + base
+    base = pick(bases) + "-" + pick(values);
+    if (rnd() < 0.1) base = "-" + base;
   }
-  if (rnd() < 0.12) base = rnd() < 0.5 ? "!" + base : base + "!"
-  if (rnd() < 0.12) base += "/" + pick(["50", "75", "7", "[0.5]", "x"])
-  let prefix = ""
-  const nv = rnd() < 0.55 ? 0 : rnd() < 0.8 ? 1 : rnd() < 0.9 ? 2 : 3
-  for (let i = 0; i < nv; i++) prefix += pick(variants) + ":"
-  return prefix + base
-}
+  if (rnd() < 0.12) base = rnd() < 0.5 ? "!" + base : base + "!";
+  if (rnd() < 0.12) base += "/" + pick(["50", "75", "7", "[0.5]", "x"]);
+  let prefix = "";
+  const nv = rnd() < 0.55 ? 0 : rnd() < 0.8 ? 1 : rnd() < 0.9 ? 2 : 3;
+  for (let i = 0; i < nv; i++) prefix += pick(variants) + ":";
+  return prefix + base;
+};
 
-let fail = 0
+let fail = 0;
 for (let i = 0; i < ITERS; i++) {
-  const len = 1 + Math.floor(rnd() * 9)
-  const parts = []
-  for (let k = 0; k < len; k++) parts.push(mkToken())
+  const len = 1 + Math.floor(rnd() * 9);
+  const parts = [];
+  for (let k = 0; k < len; k++) parts.push(mkToken());
   // occasionally messy whitespace
   const sep =
     rnd() < 0.03
@@ -254,20 +254,20 @@ for (let i = 0; i < ITERS; i++) {
               "\u205f",
               "\u1680",
             ])
-          : " "
+          : " ";
   const s =
-    (rnd() < 0.02 ? " " : "") + parts.join(sep) + (rnd() < 0.02 ? "\n" : "")
-  const expected = ref(s)
-  const actual = twMerge(s)
+    (rnd() < 0.02 ? " " : "") + parts.join(sep) + (rnd() < 0.02 ? "\n" : "");
+  const expected = ref(s);
+  const actual = twMerge(s);
   if (expected !== actual) {
-    fail++
+    fail++;
     if (fail <= 25) {
-      console.log("DIFF input   =", JSON.stringify(s))
-      console.log("     twMerge =", JSON.stringify(expected))
-      console.log("     cn      =", JSON.stringify(actual))
+      console.log("DIFF input   =", JSON.stringify(s));
+      console.log("     twMerge =", JSON.stringify(expected));
+      console.log("     cn      =", JSON.stringify(actual));
     }
   }
 }
 
-console.log(`fuzz: ${ITERS} cases, ${fail} mismatches`)
-process.exit(fail > 0 ? 1 : 0)
+console.log(`fuzz: ${ITERS} cases, ${fail} mismatches`);
+process.exit(fail > 0 ? 1 : 0);

@@ -10,9 +10,9 @@ engine with a compact static classifier. Goal: minimum shipped JavaScript,
 accepting slower cold calls and a small number of compatibility gaps.
 
 ```ts
-import { cn } from "pico-cn"
+import { cn } from "pico-cn";
 
-cn("px-2 py-1", active && "bg-blue-500", { "text-white": active })
+cn("px-2 py-1", active && "bg-blue-500", { "text-white": active });
 ```
 
 ## Current results
