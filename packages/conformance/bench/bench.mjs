@@ -9,9 +9,7 @@ const impls = [
   "pair",
   "tailwind-merge",
   "cnfast",
-  "cn-full",
   "cn",
-  "cn-nocache",
 ]
 const workloads = [
   ["short", "short typical strings (16 recurring, warm caches)"],
@@ -37,7 +35,7 @@ for (const [key, label] of workloads) {
     rows.push(JSON.parse(out.trim().split("\n").pop()))
   }
   const bestCached = Math.min(
-    ...rows.filter((r) => r.impl !== "cn-nocache").map((r) => r.nsPerOp)
+    ...rows.map((r) => r.nsPerOp)
   )
   for (const r of rows) {
     const mark = r.nsPerOp === bestCached ? "  ◀ fastest" : ""
@@ -57,7 +55,7 @@ const componentModes = [
 for (const [mode, label] of componentModes) {
   console.log(`\n• ${label}`)
   const rows = []
-  for (const impl of ["pair", "cnfast", "cn-full", "cn"]) {
+  for (const impl of ["pair", "cnfast", "cn"]) {
     const out = execFileSync(process.execPath, [componentWorker, impl, mode], {
       encoding: "utf8",
     })

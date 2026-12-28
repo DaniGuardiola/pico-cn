@@ -1,9 +1,8 @@
-import type { ClassNameValue, ClassValue, CnFunction } from "./types.js"
+import type { ClassNameValue, ClassValue } from "./types.js"
 
 // Size-first merger based on my work on tw-merge from three years ago (2023).
 // It deliberately trades configurable, exhaustive Tailwind semantics for a
-// small static classifier covering common utilities. Advanced users can keep
-// using cn/config or cn/engine, which retain the full compiled implementation.
+// small static classifier covering common utilities.
 
 const exactGroups = new Map<string, string>()
 
@@ -394,4 +393,4 @@ export const twMerge = function (): string {
 
 export const cn = function (): string {
   return mergeString(join(arguments, true))
-} as CnFunction
+} as (...inputs: ClassValue[]) => string

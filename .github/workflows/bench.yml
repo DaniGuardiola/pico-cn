@@ -19,8 +19,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - name: pr size + performance report
-        run: pnpm run report
+      - run: pnpm run size
+      - run: pnpm run bench
       - name: real-repository corpus
         if: github.event_name != 'pull_request'
         run: node packages/conformance/bench/corpus.mjs

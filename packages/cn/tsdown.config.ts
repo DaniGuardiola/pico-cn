@@ -3,13 +3,7 @@ import { defineConfig } from "tsdown"
 export default defineConfig({
   entry: {
     index: "src/index.ts",
-    engine: "src/engine.ts",
-    types: "src/types.ts",
-    tables: "src/tables.generated.ts",
-    config: "src/config.ts",
-    compiler: "src/compiler.ts",
     lite: "src/lite.ts",
-    pico: "src/pico.ts",
   },
   format: ["esm", "cjs"],
   dts: true,

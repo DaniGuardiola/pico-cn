@@ -178,16 +178,6 @@ const loadImpl = async () => {
   }
   if (implName === "cnfast") return (await import("cnfast")).cn
   if (implName === "cn") return (await import("cn")).twMerge
-  if (implName === "cn-full") {
-    const { createCn } = await import("cn/engine")
-    const tables = (await import("cn/tables")).default
-    return createCn(tables)
-  }
-  if (implName === "cn-nocache") {
-    const { createEngine } = await import("cn/engine")
-    const tables = (await import("cn/tables")).default
-    return createEngine(tables, undefined, { cacheSize: 0 }).mergeUncached
-  }
   throw new Error("unknown impl " + implName)
 }
 

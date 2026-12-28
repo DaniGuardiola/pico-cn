@@ -1,11 +1,7 @@
 // Differential correctness suite vs tailwind-merge (the reference semantics),
 // run against the BUILT package (dist/). Run: node tests/correctness.mjs
 import { cn, twMerge } from "cn"
-import { createEngine } from "cn/engine"
-import tables from "cn/tables"
 import { twMerge as ref } from "tailwind-merge"
-
-const uncached = createEngine(tables, undefined, { cacheSize: 0 }).mergeUncached
 
 let pass = 0
 let fail = 0
@@ -484,9 +480,8 @@ for (let iter = 0; iter < 30000; iter++) {
   check(parts.join(" "))
 }
 
-// ---------- 5. idempotence + cached-vs-uncached agreement ------------------------
+// ---------- 5. idempotence -------------------------------------------------------
 let idemFail = 0
-let cacheFail = 0
 for (let iter = 0; iter < 3000; iter++) {
   const len = 2 + Math.floor(rnd() * 8)
   const parts = []
@@ -495,7 +490,6 @@ for (let iter = 0; iter < 3000; iter++) {
   const s = parts.join(" ")
   const once = twMerge(s)
   if (twMerge(once) !== once) idemFail++
-  if (uncached(s) !== once) cacheFail++
 }
 
 // ---------- 6. cn join semantics (clsx parity shapes) ----------------------------
@@ -525,11 +519,11 @@ console.log(
   `pass: ${pass}  fail: ${fail}  (${((100 * pass) / (pass + fail)).toFixed(3)}%)`
 )
 console.log(
-  `idempotence failures: ${idemFail}, cached/uncached mismatches: ${cacheFail}, cn-join failures: ${joinFail}`
+  `idempotence failures: ${idemFail}, cn-join failures: ${joinFail}`
 )
 for (const f of failures) {
   console.log("DIFF input   =", JSON.stringify(f.input))
   console.log("     twMerge =", JSON.stringify(f.expected))
   console.log("     cn      =", JSON.stringify(f.actual))
 }
-process.exit(fail > 0 || idemFail > 0 || cacheFail > 0 || joinFail > 0 ? 1 : 0)
+process.exit(fail > 0 || idemFail > 0 || joinFail > 0 ? 1 : 0)
