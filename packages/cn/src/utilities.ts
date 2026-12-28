@@ -24,7 +24,8 @@ export const patterns: Record<string, string> = {
   C: ".+", // color, or anything
   I: "solid|dashed|dotted|double|wavy|hidden|none", // line style
   J: "(start|end|center|between|around|evenly|stretch|baseline|normal)(-safe|-last)?", // alignment
-  L: String.raw`[[(]length:.+|\[(-?[\d.]+[a-z%].*|0|(calc|min|max|clamp|--spacing)\(.+)]`, // arbitrary length
+  L: String.raw`[[(]length:.+|\[([-+]?[\d.]+[a-z%].*|0|M.+)]`, // arbitrary length
+  M: String.raw`(calc|min|max|clamp|round|mod|rem|abs|hypot|--spacing)\(`, // functions that return a length
   N: String.raw`[\d.]+|A`, // number
   P: "(center|top|bottom|left|right)(-(top|bottom|left|right))?", // position
   S: "px|full|auto|N", // spacing
@@ -76,7 +77,8 @@ border=I>border-style,collapse|separate>border-collapse
 border-*=B>border-width*,C>border-color*
 z order col-start col-end row-start row-end space-x space-y indent border-spacing border-spacing-x border-spacing-y translate-x translate-y translate-z translate tab zoom opacity skew skew-x skew-y rotate rotate-x rotate-y rotate-z scale scale-x scale-y scale-z brightness contrast hue-rotate saturate delay duration outline-offset underline-offset backdrop-brightness backdrop-contrast backdrop-hue-rotate backdrop-opacity backdrop-saturate line-clamp=first|last|none|initial|S
 grow shrink grayscale invert sepia backdrop-grayscale backdrop-invert backdrop-sepia=|N
-aspect break-after break-before break-inside float clear grid-cols grid-rows grid-flow auto-cols auto-rows font-stretch font-features tracking leading list-image placeholder align whitespace break wrap hyphens bg-clip bg-origin bg-blend mix-blend accent caret scrollbar-thumb scrollbar-track scrollbar-gutter appearance pointer-events scheme cursor field-sizing will-change fill perspective ease backface caption box-decoration forced-color-adjust mask-clip mask-origin mask-type mask-radial-at=C
+aspect break-after break-before break-inside float clear grid-cols grid-rows grid-flow auto-cols auto-rows font-stretch font-features tracking leading list-image placeholder align whitespace break wrap hyphens bg-blend mix-blend accent caret scrollbar-thumb scrollbar-track scrollbar-gutter appearance pointer-events scheme cursor field-sizing will-change fill perspective ease backface caption box-decoration forced-color-adjust mask-clip mask-origin mask-type mask-radial-at=C
+bg-clip bg-origin=border|padding|content|text
 columns basis=T|S
 flex=(row|col)(-reverse)?>flex-direction,(no)?wrap(-reverse)?>flex-wrap,initial|none|S
 col row=auto|span-.+|N
@@ -92,11 +94,11 @@ text=base|T|L>font-size,left|center|right|justify|start|end>text-align,ellipsis|
 font=thin|(extra)?light|normal|medium|(semi|extra)?bold|black|\[(number:|weight:|[^:]+]).*|\((?!family-name:).+>font-weight,C>font-family
 list=inside|outside>list-position,disc|decimal|none|A
 decoration=I>decoration-style,auto|from-font|B>decoration-width,C
-bg mask=P|[[(](position|percentage):.+|position-A>*-position,(no-)?repeat.*>*-repeat,auto|cover|contain|[[(](length|size|bg-size):.+|size-A>*-size
-bg=fixed|local|scroll>bg-attachment,none|(linear|radial|conic)(-.+)?|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
+bg mask=P|[[(](position|percentage):.+|position-A>*-position,(no-)?repeat(-x|-y|-round|-space)?>*-repeat,auto|cover|contain|[[(](length|size|bg-size):.+|size-A>*-size
+bg=fixed|local|scroll>bg-attachment,none|radial|conic|(linear|radial|conic)-(to-..?|N)|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
 mask=add|subtract|intersect|exclude>mask-composite,circle|ellipse>mask-shape,alpha|luminance|match>mask-mode,none|A
 mask-linear mask-conic mask-radial=N,C>*-size
-mask-*-from mask-*-to=[\d.]+%?|L|\[(var|[\d.]).+|\((?!color:).+>*-position,C
+mask-*-from mask-*-to=[\d.]+%?|\((?!color:).+|\[((?!color:)[\w-]+:|M|var|[-+]?[\d.]|inherit|initial|unset|revert).+>*-position,C
 from via to=[\d.]+%|L>*-position,C
 divide-x divide-y=B
 divide=I>divide-style,C

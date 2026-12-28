@@ -88,6 +88,69 @@ testCases("masks and contain", [
   ["contain-size contain-layout contain-strict", "contain-strict"],
 ]);
 
+testCases("quoted and escaped characters don't split a class", [
+  ["data-[label='(']:p-2 data-[label='(']:p-4", "data-[label='(']:p-4"],
+  ['data-[label="]:"]:p-2 data-[label="]:"]:p-4', 'data-[label="]:"]:p-4'],
+  [
+    "data-[label='\\'(']:p-2 data-[label='\\'(']:p-4",
+    "data-[label='\\'(']:p-4",
+  ],
+  ["data-[label=\\(]:p-2 data-[label=\\(]:p-4", "data-[label=\\(]:p-4"],
+]);
+
+testCases("arbitrary lengths aren't colors", [
+  ["text-[+2px] text-blue-500", "text-[+2px] text-blue-500"],
+  ["border-[+.5em] border-blue-500", "border-[+.5em] border-blue-500"],
+  ...["round(up,2rem,1px)", "mod(5px,2px)", "rem(5px,2px)"].map(
+    (value): [string, string] => [
+      `text-lg text-[${value}] text-blue-500`,
+      `text-[${value}] text-blue-500`,
+    ],
+  ),
+  ...["abs(-2px)", "hypot(1px,2px)"].map((value): [string, string] => [
+    `border-2 border-[${value}] border-blue-500`,
+    `border-[${value}] border-blue-500`,
+  ]),
+]);
+
+testCases(
+  "explicit mask positions aren't colors",
+  [
+    "[position:var(--p)]",
+    "[percentage:var(--p)]",
+    "[inherit]",
+    "[initial]",
+    "[unset]",
+    "[revert-layer]",
+    "[+10%]",
+    "[round(up,2rem,1px)]",
+  ].map((value) => [
+    `mask-t-from-10% mask-t-from-${value} mask-t-from-red-500`,
+    `mask-t-from-${value} mask-t-from-red-500`,
+  ]),
+);
+
+testCases("other arbitrary values of a mask are colors", [
+  [
+    "mask-t-from-red-500 mask-t-from-[color:var(--c)] mask-t-from-10%",
+    "mask-t-from-[color:var(--c)] mask-t-from-10%",
+  ],
+  [
+    "mask-t-from-red-500 mask-t-from-[--alpha(red/50%)] mask-t-from-10%",
+    "mask-t-from-[--alpha(red/50%)] mask-t-from-10%",
+  ],
+]);
+
+testCases("theme colors can start like another utility", [
+  ["bg-clip-brand bg-clip-text", "bg-clip-brand bg-clip-text"],
+  ["bg-origin-brand bg-origin-border", "bg-origin-brand bg-origin-border"],
+  ["bg-linear-brand bg-none", "bg-linear-brand bg-none"],
+  ["bg-radial-brand bg-red-500", "bg-red-500"],
+  ["bg-repeat-brand bg-repeat-x", "bg-repeat-brand bg-repeat-x"],
+  ["bg-linear-to-br bg-none", "bg-none"],
+  ["bg-conic-45 bg-none", "bg-none"],
+]);
+
 test("the time doesn't explode with long classes", () => {
   const start = performance.now();
   cn(`bg-[url(${"a-".repeat(2 ** 18)}x.png)] bg-none`);

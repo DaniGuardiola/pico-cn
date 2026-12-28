@@ -42,8 +42,49 @@ export const knownGaps: Record<string, KnownGap> = {
       "decoration-none",
     ],
   },
-  "functions other than var and calc are colors in mask stops": {
-    pattern: /mask-\S+-(from|to)-\[(?!var|calc|min|max|clamp)[\w-]+\(/,
+  "ring-offset-(length:...) is a width": {
+    pattern: /ring-offset-\(length:/,
+    example: [
+      "ring-offset-2 ring-offset-(length:--x)",
+      "ring-offset-(length:--x)",
+      "ring-offset-2 ring-offset-(length:--x)",
+    ],
+  },
+  "any number with a unit is a length": {
+    pattern: /\[[\d.]+(deg|turn)]/,
+    example: [
+      "from-red-500 from-[45deg]",
+      "from-red-500 from-[45deg]",
+      "from-[45deg]",
+    ],
+  },
+  "a length only counts at the start of a value": {
+    pattern: /\[(var|env|fit-content)\([^\]]*\d(px|r?em|%)/,
+    example: [
+      "text-red-500 text-[var(--x,2px)]",
+      "text-[var(--x,2px)]",
+      "text-red-500 text-[var(--x,2px)]",
+    ],
+  },
+  "bg-blend, font-stretch and font-features accept any value": {
+    pattern: /(bg-blend|font-stretch|font-features)-brand/,
+    example: [
+      "bg-blend-brand bg-blend-multiply",
+      "bg-blend-multiply",
+      "bg-blend-brand bg-blend-multiply",
+    ],
+  },
+  "a math function is always a length": {
+    pattern: /\[round\(var\(--[\w-]+\),1\)]/,
+    example: [
+      "border-2 border-[round(var(--x),1)]",
+      "border-[round(var(--x),1)]",
+      "border-2 border-[round(var(--x),1)]",
+    ],
+  },
+  "functions other than var and the math ones are colors in mask stops": {
+    pattern:
+      /mask-\S+-(from|to)-\[(?!var|calc|min|max|clamp|round|mod|rem|abs|hypot|--spacing)[\w-]+\(/,
     example: [
       "mask-t-from-10% mask-t-from-[sin(1)]",
       "mask-t-from-10% mask-t-from-[sin(1)]",

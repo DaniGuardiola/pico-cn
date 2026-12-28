@@ -61,6 +61,9 @@ const findGroup = (utility: string): string | undefined => {
 const orderedVariant =
   /^(\[.*|\*\*?|after|backdrop|before|details-content|file|first-letter|first-line|marker|placeholder|selection)$/;
 
+/** What splits a class, skipping quoted and escaped characters. */
+const tokens = /\\.|(["'])(\\.|.)*?(\1|$)|[[\]():/]/g;
+
 /** The group of a class and the ones it overrides, with its variants. Empty if it isn't known. */
 const findGroups = memoize((className): string[] => {
   let context = "";
@@ -68,14 +71,13 @@ const findGroups = memoize((className): string[] => {
   let depth = 0;
   let start = 0;
   let slash = 0;
-  for (let i = 0; i < className.length; i++) {
-    const character = className[i]!;
-    if ("[(".includes(character)) depth++;
-    else if ("])".includes(character)) depth--;
-    else if (!depth && character === "/") slash = i;
-    else if (!depth && character === ":") {
-      const variant = className.slice(start, i);
-      start = i + 1;
+  for (const { 0: token, index } of className.matchAll(tokens)) {
+    if ("[(".includes(token)) depth++;
+    else if ("])".includes(token)) depth--;
+    else if (!depth && token === "/") slash = index;
+    else if (!depth && token === ":") {
+      const variant = className.slice(start, index);
+      start = index + 1;
       if (orderedVariant.test(variant)) {
         context += `${variants.sort().join(":")}:${variant}:`;
         variants = [];

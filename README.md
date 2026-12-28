@@ -1,6 +1,6 @@
 # pico-cn
 
-`clsx` and `tailwind-merge` in 3.7 KB instead of 9 KB, minified and gzipped.
+`clsx` and `tailwind-merge` in 3.9 KB instead of 9 KB, minified and gzipped.
 
 ```ts
 import { cn } from "pico-cn";
@@ -51,14 +51,14 @@ You can also [use it in place of the originals in your dependencies](https://git
 
 |                                            | pico-cn | clsx + tailwind-merge |      cn |
 | ------------------------------------------ | ------: | --------------------: | ------: |
-| Size, minified                             |  8.3 KB |               30.2 KB | 26.4 KB |
-| Size, minified and gzipped                 |  3.7 KB |                9.0 KB | 10.8 KB |
-| `cn(base, variant, condition && extra)`    |  121 ns |                 96 ns |   16 ns |
-| 257 strings, over and over                 |   24 ns |                 27 ns |   16 ns |
-| 50,000 different strings, like in a server |  2.8 µs |                2.8 µs |  0.8 µs |
-| 50,000 strings, all with arbitrary values  |  6.9 µs |                3.6 µs |  1.2 µs |
+| Size, minified                             |  8.5 KB |               30.2 KB | 26.4 KB |
+| Size, minified and gzipped                 |  3.9 KB |                9.0 KB | 10.8 KB |
+| `cn(base, variant, condition && extra)`    |  121 ns |                 98 ns |   16 ns |
+| 257 strings, over and over                 |   24 ns |                 28 ns |   15 ns |
+| 50,000 different strings, like in a server |  2.7 µs |                2.8 µs |  0.8 µs |
+| 50,000 strings, all with arbitrary values  |  6.9 µs |                3.8 µs |  1.3 µs |
 
-Time per call, on an Apple M3 Max with Node.js 26, compared with clsx 2.1.1, tailwind-merge 3.7.3 and cn 0.5.2. With the code of each of the 58 projects, pico-cn is faster than the pair in most. In the slowest one, it takes up to 1.6 times as long.
+Time per call, on an Apple M3 Max with Node.js 26, compared with clsx 2.1.1, tailwind-merge 3.7.3 and cn 0.5.2. With the code of each of the 58 projects, pico-cn is faster than the pair in most. In the slowest one, it takes about 1.4 times as long.
 
 ## More
 
