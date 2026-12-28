@@ -101,9 +101,8 @@ const directionalMatch = (utility: string): Match | undefined => {
         : stem === "overscroll"
           ? /^(?:auto|contain|none)$/.test(value)
           : stem === "border"
-            ? (!dir && !value) ||
-              /^(?:\d+(?:\.\d+)?|px|\[length:.*\])$/.test(value)
-            : numeric.test(value);
+            ? !value || /^(?:\d+(?:\.\d+)?|px|\[length:.*\])$/.test(value)
+            : (stem === "divide" && dir && !value) || numeric.test(value);
   if (!valid) return;
   const group = `${stem}:${dir}`;
   const cross =
@@ -148,7 +147,7 @@ const classify = (utility: string): Match | undefined => {
   }
 
   const border = /^border(?:-([xytrblse]))?-(.+)$/.exec(utility);
-  if (border) {
+  if (border && !/^[xytrblse]$/.test(border[2]!)) {
     const direction = border[1] ?? "";
     const value = border[2]!;
     if (/^(?:solid|dashed|dotted|double|hidden|none)$/.test(value))
