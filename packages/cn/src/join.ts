@@ -5,7 +5,9 @@ const joinValue = (value: ClassValue): string => {
   if (typeof value === "number") return `${value}`;
   let result = "";
   if (Array.isArray(value)) {
-    for (const item of value as ClassValue[]) {
+    // Not `for of`, because clsx doesn't use the iterator.
+    for (let i = 0; i < value.length; i++) {
+      const item = (value as ClassValue[])[i];
       const part = item && joinValue(item);
       if (part) result += (result && " ") + part;
     }

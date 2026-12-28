@@ -57,6 +57,12 @@ test("clsx joins like clsx", () => {
   expectSame(clsx, clsxReference, createValue);
 });
 
+test("clsx joins arrays by index", () => {
+  const classes = ["p-2", "flex"];
+  classes[Symbol.iterator] = () => [].values();
+  expect(clsx(classes)).toBe(clsxReference(classes));
+});
+
 test("twJoin joins like tailwind-merge", () => {
   expectSame(twJoin, twJoinReference, createValue);
 });
