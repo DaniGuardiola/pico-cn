@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { clsx } from "clsx";
 
 import { cn, twMerge } from "../../cn/src/index.ts";
 import { readCalls, repositories } from "../corpora/index.ts";
@@ -53,19 +54,44 @@ const isTailwindClass = (name: string): boolean =>
 const findDifferences = (inputs: string[]): string[] =>
   inputs.filter((input) => twMerge(input) !== reference(input));
 
+/**
+ * The pairs of classes that explain the differences, so that a known gap can't hide another pair in
+ * the same string. If no pair of a string gives a different result, it's the whole string.
+ */
+const isolateDifferences = (inputs: string[]): string[] => {
+  const cases = findDifferences(inputs).flatMap((input) => {
+    const classes = input.trim().split(/\s+/);
+    const pairs = findDifferences(
+      classes.flatMap((a, i) => classes.slice(i + 1).map((b) => `${a} ${b}`)),
+    );
+    return pairs.length ? pairs : input;
+  });
+  return [...new Set(cases)];
+};
+
+const findUnknownDifferences = (inputs: string[]): string[] =>
+  isolateDifferences(inputs).filter((input) => !isKnownGap(input));
+
+test("a known gap doesn't hide another difference in the same string", () => {
+  expect(
+    isolateDifferences(["leading-tighter leading-4 text-red-500 text-"]),
+  ).toEqual(["leading-tighter leading-4", "text-red-500 text-"]);
+});
+
 test("real calls", () => {
   const calls = repositories.flatMap(readCalls);
   expect(calls.length).toBe(144_265);
   const differences = calls.filter(
     (call) => cn(...call) !== reference(...call),
   );
-  expect(differences.filter((call) => !isKnownGap(call.join(" ")))).toEqual([]);
+  expect(
+    findUnknownDifferences(differences.map((call) => clsx(...call))),
+  ).toEqual([]);
   expect(differences.length).toBeLessThanOrEqual(limits.realCalls);
 }, 30_000);
 
 test("common classes", () => {
-  const differences = findDifferences(createCombinations());
-  expect(differences.filter((input) => !isKnownGap(input))).toEqual([]);
+  expect(findUnknownDifferences(createCombinations())).toEqual([]);
 }, 30_000);
 
 test("random classes", () => {
@@ -78,12 +104,12 @@ test("random classes", () => {
     limits.randomClasses,
   );
 
-  const valid = inputs.map((input) =>
-    input.split(/\s+/).filter(isTailwindClass).join(" "),
-  );
-  expect(findDifferences(valid).filter((input) => !isKnownGap(input))).toEqual(
-    [],
-  );
+  // Many of these classes don't exist, and pico-cn accepts some of them.
+  expect(
+    findUnknownDifferences(inputs).filter((input) =>
+      input.split(/\s+/).every(isTailwindClass),
+    ),
+  ).toEqual([]);
 }, 60_000);
 
 test.each(Object.entries(knownGaps))(

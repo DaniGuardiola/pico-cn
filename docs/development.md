@@ -26,7 +26,7 @@ The tests compare pico-cn with tailwind-merge in:
 - every class in tailwind-merge's default config, next to one of every group.
 - combinations of common classes, and 300,000 random strings.
 
-Any difference that isn't in [`known-gaps.ts`](../packages/conformance/known-gaps.ts) fails the tests. So does going over the size and the number of differences in [`limits.ts`](../packages/conformance/limits.ts).
+When two strings merge differently, the tests look for the pairs of classes that cause it. Any pair that isn't in [`known-gaps.ts`](../packages/conformance/known-gaps.ts) fails the tests, except in the random strings, where pairs with a class that tailwind-merge doesn't know are only counted. Going over the size or the number of differences in [`limits.ts`](../packages/conformance/limits.ts) also fails them.
 
 If you close a gap, remove it from `known-gaps.ts` and [`differences.md`](differences.md), and lower the limits.
 
