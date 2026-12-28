@@ -73,3 +73,17 @@ testCases("variants and important marks are kept apart", [
   ["-mt-2 mt-1", "mt-1"],
   ["leading-6 text-lg/7", "text-lg/7"],
 ]);
+
+testCases("masks and contain", [
+  ["mask-none mask-[url(a.png)]", "mask-[url(a.png)]"],
+  [
+    "mask-cover mask-no-repeat mask-center",
+    "mask-cover mask-no-repeat mask-center",
+  ],
+  ["mask-t-from-10% mask-y-from-50%", "mask-y-from-50%"],
+  [
+    "mask-b-from-red-500 mask-b-from-50%",
+    "mask-b-from-red-500 mask-b-from-50%",
+  ],
+  ["contain-size contain-layout contain-strict", "contain-strict"],
+]);

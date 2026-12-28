@@ -42,13 +42,17 @@ export const knownGaps: Record<string, KnownGap> = {
       "decoration-none",
     ],
   },
+  "functions other than var and calc are colors in mask stops": {
+    pattern: /mask-\S+-(from|to)-\[(?!var|calc|min|max|clamp)[\w-]+\(/,
+    example: [
+      "mask-t-from-10% mask-t-from-[sin(1)]",
+      "mask-t-from-10% mask-t-from-[sin(1)]",
+      "mask-t-from-[sin(1)]",
+    ],
+  },
   "unfinished classes": {
     pattern: /[\w-]-(\s|$)|\[\[/,
     example: ["text-red-500 text-", "text-red-500 text-", "text-"],
-  },
-  "mask and contain": {
-    pattern: /\b(mask|contain)-/,
-    example: ["mask-none mask-none", "mask-none mask-none", "mask-none"],
   },
 };
 

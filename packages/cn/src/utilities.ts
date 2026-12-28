@@ -3,10 +3,10 @@
 
 /**
  * The sides that each side covers: `px` overrides `ps`, `pe`, `pr` and `pl`. No side means all of
- * them. Width and height count as sides of `size`.
+ * them. Width and height count as sides of `size`, and the kinds of gradient as sides of a mask.
  */
 export const sides: Record<string, string> = {
-  "": " x y t r b l s e bs be tl tr br bl ss se es ee w h",
+  "": " x y t r b l s e bs be tl tr br bl ss se es ee w h linear radial conic",
   x: "x s e r l",
   y: "y bs be t b",
   s: "s ss es",
@@ -46,6 +46,7 @@ export const patterns: Record<string, string> = {
 export const utilities: string = String.raw`block inline-block inline flex inline-flex table inline-table table-caption table-cell table-column table-column-group table-footer-group table-header-group table-row-group table-row flow-root grid inline-grid contents list-item hidden=>display
 static fixed absolute relative sticky=>position
 visible invisible collapse=>visibility
+mask-no-clip=>mask-clip
 isolate isolation-auto=>isolation
 italic not-italic=>font-style
 antialiased subpixel-antialiased=>font-smoothing
@@ -75,7 +76,7 @@ border=I>border-style,collapse|separate>border-collapse
 border-*=B>border-width*,C>border-color*
 z order col-start col-end row-start row-end space-x space-y indent border-spacing border-spacing-x border-spacing-y translate-x translate-y translate-z translate tab zoom opacity skew skew-x skew-y rotate rotate-x rotate-y rotate-z scale scale-x scale-y scale-z brightness contrast hue-rotate saturate delay duration outline-offset underline-offset backdrop-brightness backdrop-contrast backdrop-hue-rotate backdrop-opacity backdrop-saturate line-clamp=first|last|none|initial|S
 grow shrink grayscale invert sepia backdrop-grayscale backdrop-invert backdrop-sepia=|N
-aspect break-after break-before break-inside float clear grid-cols grid-rows grid-flow auto-cols auto-rows font-stretch font-features tracking leading list-image placeholder align whitespace break wrap hyphens bg-clip bg-origin bg-blend mix-blend accent caret scrollbar-thumb scrollbar-track scrollbar-gutter appearance pointer-events scheme cursor field-sizing will-change fill perspective ease backface caption box-decoration forced-color-adjust=C
+aspect break-after break-before break-inside float clear grid-cols grid-rows grid-flow auto-cols auto-rows font-stretch font-features tracking leading list-image placeholder align whitespace break wrap hyphens bg-clip bg-origin bg-blend mix-blend accent caret scrollbar-thumb scrollbar-track scrollbar-gutter appearance pointer-events scheme cursor field-sizing will-change fill perspective ease backface caption box-decoration forced-color-adjust mask-clip mask-origin mask-type mask-radial-at=C
 columns basis=T|S
 flex=(row|col)(-reverse)?>flex-direction,(no)?wrap(-reverse)?>flex-wrap,initial|none|S
 col row=auto|span-.+|N
@@ -84,12 +85,18 @@ justify items justify-items justify-self self place-content place-items place-se
 object=P|A>object-position,contain|cover|fill|none|scale-down
 box=border|content
 select=none|text|all|auto
+contain=none|content|strict|A,(inline-)?size>contain-size
+contain-layout contain-paint contain-style=
 @container=|normal|size|A
 text=base|T|L>font-size,left|center|right|justify|start|end>text-align,ellipsis|clip>text-overflow,wrap|nowrap|balance|pretty>text-wrap,C>text-color
 font=thin|(extra)?light|normal|medium|(semi|extra)?bold|black|\[(number:|weight:|[^:]+]).*|\((?!family-name:).+>font-weight,C>font-family
 list=inside|outside>list-position,disc|decimal|none|A
 decoration=I>decoration-style,auto|from-font|B>decoration-width,C
-bg=P|[[(](position|percentage):.+|position-A>bg-position,(no-)?repeat.*>bg-repeat,auto|cover|contain|[[(](length|size|bg-size):.+|size-A>bg-size,fixed|local|scroll>bg-attachment,none|(linear|radial|conic)(-.+)?|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
+bg mask=P|[[(](position|percentage):.+|position-A>*-position,(no-)?repeat.*>*-repeat,auto|cover|contain|[[(](length|size|bg-size):.+|size-A>*-size
+bg=fixed|local|scroll>bg-attachment,none|(linear|radial|conic)(-.+)?|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
+mask=add|subtract|intersect|exclude>mask-composite,circle|ellipse>mask-shape,alpha|luminance|match>mask-mode,none|A
+mask-linear mask-conic mask-radial=N,C>*-size
+mask-*-from mask-*-to=[\d.]+%?|L|\[(var|[\d.]).+|\((?!color:).+>*-position,C
 from via to=[\d.]+%|L>*-position,C
 divide-x divide-y=B
 divide=I>divide-style,C
@@ -130,4 +137,6 @@ translate=translate-x translate-y translate-none
 translate-none=translate translate-x translate-y translate-z translate-3d
 translate-x translate-y translate-z translate-3d=translate-none
 touch=touch-x touch-y touch-pinch-zoom
+contain=contain-size contain-layout contain-paint contain-style
+contain-size contain-layout contain-paint contain-style=contain
 touch-x touch-y touch-pinch-zoom=touch`;
