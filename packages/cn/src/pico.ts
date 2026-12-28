@@ -1,3 +1,5 @@
+import { memoize } from "./memoize.ts";
+
 // Size-first merger based on my work on tw-merge from three years ago (2023).
 // It deliberately trades configurable, exhaustive Tailwind semantics for a
 // small static classifier covering common utilities.
@@ -304,12 +306,7 @@ const contextOf = (token: string) => {
   return { context: variants.join(":"), utility };
 };
 
-const cache = new Map<string, string>();
-
-export const mergeString = (input: string): string => {
-  const cached = cache.get(input);
-  if (cached !== undefined) return cached;
-
+export const mergeString: (input: string) => string = memoize((input) => {
   const tokens = input.match(/\S+/g);
   if (!tokens) return "";
   const seen = new Set<string>();
@@ -336,8 +333,5 @@ export const mergeString = (input: string): string => {
       seen.add(prefix + conflict);
   }
 
-  const result = kept.reverse().join(" ");
-  if (cache.size >= 256) cache.clear();
-  cache.set(input, result);
-  return result;
-};
+  return kept.reverse().join(" ");
+});
