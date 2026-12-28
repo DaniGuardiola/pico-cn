@@ -207,8 +207,9 @@ const createClass = (random: () => number, pick: Pick): string => {
     utility = `${pick(bases)}-${pick(values)}`;
     if (random() < 0.1) utility = `-${utility}`;
   }
+  if (!utility.includes("/") && random() < 0.12)
+    utility += `/${pick(["50", "75", "7", "[0.5]", "x"])}`;
   if (random() < 0.12) utility = random() < 0.5 ? `!${utility}` : `${utility}!`;
-  if (random() < 0.12) utility += `/${pick(["50", "75", "7", "[0.5]", "x"])}`;
   const count = pick([0, 0, 0, 0, 0, 1, 1, 1, 2, 3]);
   return (
     Array.from({ length: count }, () => `${pick(variants)}:`).join("") + utility

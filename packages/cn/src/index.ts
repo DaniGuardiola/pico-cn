@@ -1,5 +1,5 @@
 import { clsx, twJoin } from "./join.ts";
-import { mergeString } from "./pico.ts";
+import { mergeString } from "./merge.ts";
 import type { ClassNameValue, ClassValue } from "./types.ts";
 
 /** Joins class names like `clsx`, then removes the Tailwind classes that a later one overrides. */

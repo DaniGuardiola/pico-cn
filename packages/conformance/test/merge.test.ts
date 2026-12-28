@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 
 import { cn, twMerge } from "../../cn/src/index.ts";
 import { readCalls, repositories } from "../corpora/index.ts";
+import { isKnownGap, knownGaps } from "../known-gaps.ts";
 import { limits } from "../limits.ts";
 import { createPick, createRandom } from "../random.ts";
 import { reference } from "../reference.ts";
@@ -45,8 +46,12 @@ const createCombinations = (): string[] => {
   ];
 };
 
-const countDifferences = (inputs: string[]): number =>
-  inputs.filter((input) => twMerge(input) !== reference(input)).length;
+/** tailwind-merge only removes the repeated class if it knows it. */
+const isTailwindClass = (name: string): boolean =>
+  reference(`${name} ${name}`) === name;
+
+const findDifferences = (inputs: string[]): string[] =>
+  inputs.filter((input) => twMerge(input) !== reference(input));
 
 test("real calls", () => {
   const calls = repositories.flatMap(readCalls);
@@ -54,13 +59,13 @@ test("real calls", () => {
   const differences = calls.filter(
     (call) => cn(...call) !== reference(...call),
   );
+  expect(differences.filter((call) => !isKnownGap(call.join(" ")))).toEqual([]);
   expect(differences.length).toBeLessThanOrEqual(limits.realCalls);
 }, 30_000);
 
 test("common classes", () => {
-  expect(countDifferences(createCombinations())).toBeLessThanOrEqual(
-    limits.commonClasses,
-  );
+  const differences = findDifferences(createCombinations());
+  expect(differences.filter((input) => !isKnownGap(input))).toEqual([]);
 }, 30_000);
 
 test("random classes", () => {
@@ -69,8 +74,27 @@ test("random classes", () => {
   const inputs = Array.from({ length: 300_000 }, () =>
     createClasses(random, pick),
   );
-  expect(countDifferences(inputs)).toBeLessThanOrEqual(limits.randomClasses);
+  expect(findDifferences(inputs).length).toBeLessThanOrEqual(
+    limits.randomClasses,
+  );
+
+  const valid = inputs.map((input) =>
+    input.split(/\s+/).filter(isTailwindClass).join(" "),
+  );
+  expect(findDifferences(valid).filter((input) => !isKnownGap(input))).toEqual(
+    [],
+  );
 }, 60_000);
+
+test.each(Object.entries(knownGaps))(
+  "known gap: %s",
+  (_, { pattern, example }) => {
+    const [input, actual, expected] = example;
+    expect(input).toMatch(pattern);
+    expect(cn(input)).toBe(actual);
+    expect(reference(input)).toBe(expected);
+  },
+);
 
 test("merging twice changes nothing", () => {
   for (const input of createCombinations()) {
