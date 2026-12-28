@@ -1,14 +1,10 @@
 node_modules/
 dist/
-.research/
-.plans/
+*.tgz
 *.tsbuildinfo
+.env
+.env*.local
 
-# prepack copies into the publishable package
+# copied by prepack
 packages/cn/README.md
 packages/cn/LICENSE
-
-# session/tooling state and private planning
-.claude/
-.plans/
-plans

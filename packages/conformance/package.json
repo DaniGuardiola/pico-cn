@@ -1,14 +1,13 @@
 {
   "name": "conformance",
   "private": true,
-  "description": "Reference oracles and gates for cn: differential parity suites vs tailwind-merge + clsx, benchmark matrix vs the incumbents, bundle-size gate, and the vendored-config source of truth. Never published.",
+  "description": "Tests, size limit and benchmarks that compare pico-cn with clsx and tailwind-merge. Never published.",
   "type": "module",
   "scripts": {
-    "test": "node tests/correctness.mjs && node tests/fuzz.mjs && node tests/join.mjs",
-    "test:src": "node tests/correctness.mjs --src && node tests/fuzz.mjs --src",
     "bench": "node bench/bench.mjs",
     "bench:corpus": "node bench/corpus.mjs",
-    "size": "node scripts/size.mjs"
+    "size": "node scripts/size.mjs",
+    "test": "node tests/correctness.mjs && node tests/fuzz.mjs && node tests/join.mjs"
   },
   "dependencies": {
     "cn": "workspace:pico-cn@*"

@@ -1,5 +1,3 @@
-import type { ClassNameValue, ClassValue } from "./types.js"
-
 // Size-first merger based on my work on tw-merge from three years ago (2023).
 // It deliberately trades configurable, exhaustive Tailwind semantics for a
 // small static classifier covering common utilities.
@@ -343,54 +341,3 @@ export const mergeString = (input: string): string => {
   cache.set(input, result)
   return result
 }
-
-const resolveValue = (value: ClassValue, clsxMode: boolean): string => {
-  if (!value) return ""
-  if (typeof value === "string") return value
-  if (
-    typeof (value as { length?: unknown }).length === "number" &&
-    (clsxMode ? Array.isArray(value) : true)
-  ) {
-    let result = ""
-    const values = value as ArrayLike<ClassValue>
-    for (let i = 0; i < values.length; i++) {
-      const part = resolveValue(values[i]!, clsxMode)
-      if (part) result += (result ? " " : "") + part
-    }
-    return result
-  }
-  if (clsxMode && typeof value === "number") return String(value)
-  if (clsxMode && typeof value === "object") {
-    let result = ""
-    for (const key in value)
-      if ((value as Record<string, unknown>)[key])
-        result += (result ? " " : "") + key
-    return result
-  }
-  return ""
-}
-
-const join = (args: IArguments, clsxMode: boolean) => {
-  let result = ""
-  for (let i = 0; i < args.length; i++) {
-    const part = resolveValue(args[i] as ClassValue, clsxMode)
-    if (part) result += (result ? " " : "") + part
-  }
-  return result
-}
-
-export const clsx = function (): string {
-  return join(arguments, true)
-} as (...inputs: ClassValue[]) => string
-
-export const twJoin = function (): string {
-  return join(arguments, false)
-} as (...inputs: ClassNameValue[]) => string
-
-export const twMerge = function (): string {
-  return mergeString(join(arguments, false))
-} as (...inputs: ClassNameValue[]) => string
-
-export const cn = function (): string {
-  return mergeString(join(arguments, true))
-} as (...inputs: ClassValue[]) => string
