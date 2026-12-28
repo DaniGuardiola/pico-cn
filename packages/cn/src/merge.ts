@@ -39,13 +39,16 @@ forEachLine(utilities, (template, value) => {
 const overriddenGroups: Record<string, string> = {};
 forEachLine(overrides, (group, others) => (overriddenGroups[group] = others));
 
+/** Where the dash after the longest name can be, `backdrop-hue-rotate-`. */
+const LAST_DASH = 19;
+
 /** Finds the group of a class without variants, looking for the longest name first. */
 const findGroup = (utility: string): string | undefined => {
   if (/^\[[^:]+:.*]$/.test(utility)) return utility.split(":")[0]; // arbitrary property
   for (
     let end = utility.length;
     end > 0;
-    end = utility.lastIndexOf("-", end - 1)
+    end = utility.lastIndexOf("-", Math.min(end - 1, LAST_DASH))
   ) {
     const groups = groupsByName.get(utility.slice(0, end)) ?? [];
     for (const [pattern, group] of groups)

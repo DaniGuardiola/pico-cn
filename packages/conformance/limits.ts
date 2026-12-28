@@ -5,5 +5,5 @@ export const limits = {
   /** Different results in 300,000 random strings, where many classes aren't valid. */
   randomClasses: 864,
   /** Size of `cn`, minified and compressed with gzip, in bytes. */
-  gzipped: 3750,
+  gzipped: 3770,
 };

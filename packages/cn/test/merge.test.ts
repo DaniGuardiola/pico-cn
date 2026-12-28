@@ -87,3 +87,9 @@ testCases("masks and contain", [
   ],
   ["contain-size contain-layout contain-strict", "contain-strict"],
 ]);
+
+test("the time doesn't explode with long classes", () => {
+  const start = performance.now();
+  cn(`bg-[url(${"a-".repeat(2 ** 18)}x.png)] bg-none`);
+  expect(performance.now() - start).toBeLessThan(500);
+});
