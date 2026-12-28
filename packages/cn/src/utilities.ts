@@ -3,10 +3,12 @@
 
 /**
  * The sides that each side covers: `px` overrides `ps`, `pe`, `pr` and `pl`. No side means all of
- * them. Width and height count as sides of `size`, and the kinds of gradient as sides of a mask.
+ * them, and the kinds of gradient count as sides of a mask. Borders have a shorter list, because
+ * `border-tl` and `border-linear` can only be colors from a theme.
  */
 export const sides: Record<string, string> = {
-  "": " x y t r b l s e bs be tl tr br bl ss se es ee w h linear radial conic",
+  "": " x y t r b l s e bs be tl tr br bl ss se es ee linear radial conic",
+  "border-*": " x y t r b l s e bs be",
   x: "x s e r l",
   y: "y bs be t b",
   s: "s ss es",
@@ -20,9 +22,9 @@ export const sides: Record<string, string> = {
 /** Capital letters in the patterns of `utilities` stand for these. They can use each other. */
 export const patterns: Record<string, string> = {
   A: String.raw`(\[.+]|\(.+\))`, // arbitrary value or variable
-  B: String.raw`|[\d.]+|L`, // border width
+  B: String.raw`[\d.]+|L`, // border width
   C: ".+", // color, or anything
-  I: "solid|dashed|dotted|double|wavy|hidden|none", // line style
+  I: "solid|dashed|dotted|double", // line style
   J: "(start|end|center|between|around|evenly|stretch|baseline|normal)(-safe|-last)?", // alignment
   L: String.raw`[[(]length:.+|\[([-+]?[\d.]+[a-z%].*|0|M.+)]`, // arbitrary length
   M: String.raw`(calc|min|max|clamp|round|mod|rem|abs|hypot|--spacing)\(`, // functions that return a length
@@ -30,7 +32,7 @@ export const patterns: Record<string, string> = {
   P: "(center|top|bottom|left|right)(-(top|bottom|left|right))?", // position
   S: "px|full|auto|N", // spacing
   T: String.raw`[\d.]*(xs|sm|md|lg|xl)`, // t-shirt size
-  W: String.raw`|T|none|inner|\[(shadow:|(inset_)?-?[\d.]+[a-z]*_).+|\((shadow:|--).+`, // shadow
+  W: String.raw`T|none|\[(shadow:|(inset_)?-?[\d.]+[a-z]*_).+|\((shadow:|--).+`, // shadow
   Z: "none|screen|min|max|fit|lh|prose|[dls]v[wh]|T|S", // width or height
 };
 
@@ -67,15 +69,16 @@ inset-*=S>inset*
 p* m* scroll-m* scroll-p*=S
 gap-*=S>gap*
 size=Z>size*
-w=Z>size:w
-h=Z>size:h
+w=Z>size:x
+h=Z>size:y
 min-w max-w min-h max-h inline min-inline max-inline block min-block max-block=screen-T|Z
 overflow-*=auto|hidden|clip|visible|scroll>overflow*
 overscroll-*=C>overscroll*
 rounded-*=|T|none|full|A>rounded*
-border=I>border-style,collapse|separate>border-collapse
-border-*=B>border-width*,C>border-color*
-z order col-start col-end row-start row-end space-x space-y indent border-spacing border-spacing-x border-spacing-y translate-x translate-y translate-z translate tab zoom opacity skew skew-x skew-y rotate rotate-x rotate-y rotate-z scale scale-x scale-y scale-z brightness contrast hue-rotate saturate delay duration outline-offset underline-offset backdrop-brightness backdrop-contrast backdrop-hue-rotate backdrop-opacity backdrop-saturate line-clamp=first|last|none|initial|S
+border=I|hidden|none>border-style,collapse|separate>border-collapse
+border-*=|B>border-width*,C>border-color*
+z order col-start col-end row-start row-end space-x space-y indent translate-x translate-y translate-z translate tab zoom opacity skew skew-x skew-y rotate rotate-x rotate-y rotate-z scale scale-x scale-y scale-z brightness contrast hue-rotate saturate delay duration underline-offset backdrop-brightness backdrop-contrast backdrop-hue-rotate backdrop-opacity backdrop-saturate line-clamp=first|last|none|initial|S
+border-spacing border-spacing-x border-spacing-y outline-offset=px|N
 grow shrink grayscale invert sepia backdrop-grayscale backdrop-invert backdrop-sepia=|N
 aspect break-after break-before break-inside float clear grid-cols grid-rows grid-flow auto-cols auto-rows font-stretch font-features tracking leading list-image placeholder align whitespace break wrap hyphens bg-blend mix-blend accent caret scrollbar-thumb scrollbar-track scrollbar-gutter appearance pointer-events scheme cursor field-sizing will-change fill perspective ease backface caption box-decoration forced-color-adjust mask-clip mask-origin mask-type mask-radial-at=C
 bg-clip bg-origin=border|padding|content|text
@@ -93,18 +96,21 @@ contain-layout contain-paint contain-style=
 text=base|T|L>font-size,left|center|right|justify|start|end>text-align,ellipsis|clip>text-overflow,wrap|nowrap|balance|pretty>text-wrap,C>text-color
 font=thin|(extra)?light|normal|medium|(semi|extra)?bold|black|\[(number:|weight:|[^:]+]).*|\((?!family-name:).+>font-weight,C>font-family
 list=inside|outside>list-position,disc|decimal|none|A
-decoration=I>decoration-style,auto|from-font|B>decoration-width,C
+decoration=I|wavy>decoration-style,auto|from-font|B>decoration-width,C
 bg mask=P|[[(](position|percentage):.+|position-A>*-position,(no-)?repeat(-x|-y|-round|-space)?>*-repeat,auto|cover|contain|[[(](length|size|bg-size):.+|size-A>*-size
-bg=fixed|local|scroll>bg-attachment,none|radial|conic|(linear|radial|conic)-(to-..?|N)|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
+bg=fixed|local|scroll>bg-attachment,none|radial|conic|(linear|conic)-(to-[tblr]+|N)|radial-A|[[(](image|url)[(:].+|\[([\w-]+-gradient|image-set|cross-fade|element)\(.+>bg-image,C
 mask=add|subtract|intersect|exclude>mask-composite,circle|ellipse>mask-shape,alpha|luminance|match>mask-mode,none|A
 mask-linear mask-conic mask-radial=N,C>*-size
 mask-*-from mask-*-to=[\d.]+%?|\((?!color:).+|\[((?!color:)[\w-]+:|M|var|[-+]?[\d.]|inherit|initial|unset|revert).+>*-position,C
 from via to=[\d.]+%|L>*-position,C
-divide-x divide-y=B
-divide=I>divide-style,C
-outline=I>outline-style,B>outline-width,C
-shadow inset-shadow text-shadow drop-shadow=W,C>*-color
-ring inset-ring ring-offset=B,C>*-color
+divide-x divide-y=|B
+divide=I|hidden|none>divide-style,C
+outline=I|hidden|none>outline-style,|B>outline-width,C
+shadow=inner
+shadow drop-shadow=|W,C>*-color
+inset-shadow text-shadow=W,C>*-color
+ring inset-ring=|B,C>*-color
+ring-offset=B,C>*-color
 stroke=[\d.]+|L|\[(number:.+|[\d.]+])>stroke-width,C
 filter backdrop-filter blur backdrop-blur=|none|T|A
 table=auto|fixed>table-layout

@@ -3,10 +3,10 @@
 tailwind-merge has a config with every Tailwind class, and turns it into a tree when it's first used. pico-cn has the same information in [a table made of text](../packages/cn/src/utilities.ts), because repetitive text compresses very well. A line looks like this:
 
 ```
-border-*=B>border-width*,C>border-color*
+border-*=|B>border-width*,C>border-color*
 ```
 
-It says that `border-`, with or without a side, sets a width if the value looks like one (`B`), and a color otherwise (`C`). The `*` in the group is the side, so `border-t-2` is in the group `border-width:t`.
+It says that `border-`, with or without a side, sets a width if there is no value or it looks like a width (`|B`), and a color otherwise (`C`). The `*` in the group is the side, so `border-t-2` is in the group `border-width:t`.
 
 [`merge.ts`](../packages/cn/src/merge.ts) uses it to merge a string:
 

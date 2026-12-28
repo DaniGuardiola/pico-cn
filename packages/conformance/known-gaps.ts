@@ -34,12 +34,12 @@ export const knownGaps: Record<string, KnownGap> = {
       "@container/main @container",
     ],
   },
-  "decoration-none is a style, and decoration-(position:...) a color": {
-    pattern: /decoration-(none|\(position:)/,
+  "decoration-(position:...) is a color": {
+    pattern: /decoration-\(position:/,
     example: [
-      "decoration-red-500 decoration-none",
-      "decoration-red-500 decoration-none",
-      "decoration-none",
+      "decoration-2 decoration-(position:--x)",
+      "decoration-2 decoration-(position:--x)",
+      "decoration-(position:--x)",
     ],
   },
   "ring-offset-(length:...) is a width": {
@@ -67,7 +67,8 @@ export const knownGaps: Record<string, KnownGap> = {
     ],
   },
   "bg-blend, font-stretch and font-features accept any value": {
-    pattern: /(bg-blend|font-stretch|font-features)-brand/,
+    pattern:
+      /(bg-blend|font-stretch|font-features)-(\S+-)?(brand|500|hard|soft|plus|darker|lighter|ultra|extra|semi)(\s|$)/,
     example: [
       "bg-blend-brand bg-blend-multiply",
       "bg-blend-multiply",

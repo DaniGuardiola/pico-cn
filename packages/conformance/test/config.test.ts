@@ -103,3 +103,34 @@ test("every class overrides the others of its group", () => {
   const differences = pairs.filter(isDifferent);
   expect(differences).toEqual([]);
 }, 60_000);
+
+test("theme colors and fonts can have the name of any part of a class", () => {
+  const all = [...new Set(groups.flat())];
+  const names = new Set(
+    all
+      .filter((name) => !/[[(.]/.test(name))
+      .flatMap((name) => {
+        const words = name.split("-");
+        return words.flatMap((word, i) => [
+          word,
+          words.slice(i, i + 2).join("-"),
+          words.slice(i).join("-"),
+        ]);
+      }),
+  );
+  const differences: string[] = [];
+  for (const name of all) {
+    const [, prefix] = /^(.+)-(red-500|sans)$/.exec(name) ?? [];
+    if (!prefix) continue;
+    // One class of every group that starts like this one, to see which ones are overridden.
+    const [start] = prefix.split("-");
+    const others = groups
+      .flatMap(([first]) => first ?? [])
+      .filter((other) => other.split("-")[0] === start)
+      .join(" ");
+    for (const value of [...names].flatMap((value) => [value, `${value}-500`]))
+      if (isDifferent(`${others} ${prefix}-${value}`))
+        differences.push(`${prefix}-${value}`);
+  }
+  expect(differences).toEqual([]);
+}, 60_000);

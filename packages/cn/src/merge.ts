@@ -20,7 +20,8 @@ forEachLine(utilities, (template, value) => {
     const [source, target = "*"] = rule.split(">") as [string, string?];
     const pattern = RegExp(`^(${expandPattern(source)})$`);
     const group = target.replace(/^\*/, template);
-    for (const side of (template.includes("*") ? sides[""]! : "").split(" ")) {
+    const names = template.includes("*") ? (sides[template] ?? sides[""]!) : "";
+    for (const side of names.split(" ")) {
       const name = template.replace(
         /(-?)\*/,
         (_, dash: string) => side && dash + side,

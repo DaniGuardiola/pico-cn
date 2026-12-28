@@ -149,6 +149,22 @@ testCases("theme colors can start like another utility", [
   ["bg-repeat-brand bg-repeat-x", "bg-repeat-brand bg-repeat-x"],
   ["bg-linear-to-br bg-none", "bg-none"],
   ["bg-conic-45 bg-none", "bg-none"],
+  ["bg-radial-500 bg-none", "bg-radial-500 bg-none"],
+  ["border-linear border-2", "border-linear border-2"],
+  ["border-linear-500 border-2", "border-linear-500 border-2"],
+  ["border-red-500 border-linear-brand", "border-linear-brand"],
+  ["border-tl border-2", "border-tl border-2"],
+  ["border-h border-2", "border-h border-2"],
+  ["border-wavy border-dashed", "border-wavy border-dashed"],
+  ["text-shadow text-shadow-lg", "text-shadow text-shadow-lg"],
+  ["text-shadow text-red-500", "text-red-500"],
+  ["ring-offset ring-red-500", "ring-red-500"],
+]);
+
+testCases("size overrides width and height", [
+  ["w-1 h-2 size-3", "size-3"],
+  ["size-3 w-1 h-2", "size-3 w-1 h-2"],
+  ["w-1 h-2", "w-1 h-2"],
 ]);
 
 test("the time doesn't explode with long classes", () => {

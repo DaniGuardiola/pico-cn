@@ -51,7 +51,7 @@ You can also [use it in place of the originals in your dependencies](https://git
 
 |                                            | pico-cn | clsx + tailwind-merge |      cn |
 | ------------------------------------------ | ------: | --------------------: | ------: |
-| Size, minified                             |  8.5 KB |               30.2 KB | 26.4 KB |
+| Size, minified                             |  8.6 KB |               30.2 KB | 26.4 KB |
 | Size, minified and gzipped                 |  3.9 KB |                9.0 KB | 10.8 KB |
 | `cn(base, variant, condition && extra)`    |  121 ns |                 98 ns |   16 ns |
 | 257 strings, over and over                 |   24 ns |                 28 ns |   15 ns |

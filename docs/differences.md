@@ -68,7 +68,6 @@ If pico-cn gets one wrong, say what it is: `text-[length:var(--x,2px)]`.
 | ---------------------------------------- | -------------------------- | --------------------------- |
 | `overflow-x-auto line-clamp-2`           | `line-clamp-2`             | keeps both                  |
 | `@container/main @container`             | `@container`               | keeps both                  |
-| `decoration-red-500 decoration-none`     | keeps both                 | `decoration-none`           |
 | `decoration-2 decoration-(position:--x)` | keeps both                 | `decoration-(position:--x)` |
 | `ring-offset-2 ring-offset-(length:--x)` | `ring-offset-(length:--x)` | keeps both                  |
 | `text-red-500 text-`                     | keeps both                 | `text-`                     |
