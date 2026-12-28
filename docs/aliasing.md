@@ -1,36 +1,19 @@
-# Aliasing tailwind-merge and clsx to cn
+# Use pico-cn in your dependencies too
 
-Libraries in `node_modules` may still import `tailwind-merge` or `clsx`,
-which keeps both in your bundle after you migrate your own code. Alias them
-to `cn`:
-
-```ts
-// vite.config.ts
-resolve: { alias: { "tailwind-merge": "cn", clsx: "cn" } }
-```
+Some packages import `clsx` or `tailwind-merge`, like `class-variance-authority`, so your bundle can still include them. Point both to pico-cn to leave them out:
 
 ```js
-// next.config.js
-webpack: (config) => {
-  config.resolve.alias["tailwind-merge"] = "cn";
-  config.resolve.alias["clsx"] = "cn";
-  return config;
+// vite.config.js
+export default {
+  resolve: {
+    alias: { "tailwind-merge": "pico-cn", clsx: "pico-cn" },
+  },
 };
 ```
 
-This works because `cn` exports drop-in `twMerge`, `twJoin`, and `clsx`
-functions, plus a `cn/lite` entry that mirrors `clsx/lite`. The old packages
-drop out of your bundle, and your whole app merges classes the same way.
+It works because pico-cn exports `twMerge`, `twJoin` and `clsx`, and `pico-cn/lite` replaces `clsx/lite`.
 
-Safe to try: if a library needs something the alias can't provide, your
-build fails with a clear error. Nothing changes silently.
+It doesn't work for packages that:
 
-## Known limits
-
-- A library that bundles its own copy of the merge code is unaffected by
-  aliases (tailwind-variants v3 does this; there is no import to intercept).
-- A file that calls `extendTailwindMerge` needs its import changed to
-  `"cn/config"` by hand. In an app, that is typically one utils file.
-- Code that default-imports clsx (`import clsx from "clsx"`) won't resolve
-  through the alias; named imports (`import { clsx }`) are the common case
-  and work.
+- import something else, like `extendTailwindMerge` or the default export of `clsx`. The build fails.
+- include their own copy of tailwind-merge. Nothing changes.
