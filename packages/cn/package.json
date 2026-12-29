@@ -1,6 +1,6 @@
 {
   "name": "pico-cn",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "clsx and tailwind-merge in one small function.",
   "keywords": [
     "classnames",
