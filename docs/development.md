@@ -1,74 +1,39 @@
 # Development
 
-## Layout
+You need [Bun](https://bun.com) 1.5 and, for the benchmarks, Node.js 22.18 or later.
 
-npm workspaces, two packages:
+- `packages/cn` is the published package, `pico-cn`.
+- `packages/conformance` compares it with clsx and tailwind-merge. It's never published.
 
-- `packages/cn` — the publishable package: sources, CLI, build config, and
-  the table compiler script. Ships with zero runtime dependencies.
-- `packages/conformance` — private, never published: the differential parity
-  suites, benchmark harnesses, bundle-size gate, and the vendor script.
-
-Run everything from the root; the scripts below delegate to the right
-workspace.
-
-## Commands
-
-```bash
-pnpm build           # tsdown → dist/ (ESM + CJS + types)
-pnpm test                # build, then all suites against dist/
-pnpm bench           # isolated-process benchmark matrix
-pnpm size            # bundle-size gate
-pnpm vendor-config   # regenerate the vendored config from tailwind-merge
-pnpm compile-tables  # regenerate the default tables from the vendored config
+```sh
+bun install
+bun check             # check types
+bun lint              # lint, add --fix to fix
+bun fmt               # format
+bun test              # run the tests
+bun run check:package # build, pack, and check what would be published
+bun run size          # compare the sizes
+bun run bench         # compare the speed
+bun run bench:corpus  # compare the speed with the code of 58 repositories
+bun changeset         # describe a change for the next release
 ```
 
-Tests run against the **built artifact** (`dist/`), not the sources — what we
-test is what ships.
+## The comparison
 
-## Generated files
+The tests compare pico-cn with tailwind-merge in:
 
-Two files are generated and checked in:
+- 144,265 `cn()` calls found in 58 repositories, collected by [cnfast](https://github.com/aidenybai/cnfast).
+- every class in tailwind-merge's default config, next to one of every group.
+- combinations of common classes, and 300,000 random strings.
 
-- `packages/cn/src/default-config.generated.ts` — tailwind-merge's default config,
-  vendored into a JSON marker form (`{$v: "isNumber"}` validators,
-  `{$t: "spacing"}` theme refs) by `packages/conformance/scripts/vendor-config.mjs`.
-- `packages/cn/src/tables.generated.ts` — the default tables, compiled from the vendored
-  config by `packages/cn/scripts/compile-tables.mjs`.
+When two strings merge differently, the tests look for the pairs of classes that cause it. Any pair that isn't in [`known-gaps.ts`](../packages/conformance/known-gaps.ts) fails the tests, except in the random strings, where pairs with a class that tailwind-merge doesn't know are only counted. Going over the size or the number of differences in [`limits.ts`](../packages/conformance/limits.ts) also fails them.
 
-CI's freshness job regenerates both and fails on drift, so the checked-in
-artifacts always match the committed compiler + the pinned tailwind-merge
-devDependency.
+If you close a gap, remove it from `known-gaps.ts` and [`differences.md`](differences.md), and lower the limits.
 
-## When Tailwind ships new utilities
+## When Tailwind adds utilities
 
-1. Bump the `tailwind-merge` devDependency (they encode the new utilities).
-2. `pnpm vendor-config && pnpm build && pnpm compile-tables && pnpm build`
-3. `pnpm test` — the differential suites verify parity with the new version.
-4. Commit the regenerated files; release.
+Update tailwind-merge in `packages/conformance`. The tests list the new classes that are missing. Add them to [`utilities.ts`](../packages/cn/src/utilities.ts).
 
-## CI gates (all must pass)
+## Releases
 
-- typecheck, build, on Node 20/22/24
-- 56K differential + 300K fuzz + custom-config + CLI e2e
-- bundle-size gate (`packages/conformance/scripts/size.mjs`)
-- generated-file freshness
-
-Benchmarks run non-gating (weekly + manual) — shared CI runners are too noisy
-to gate on nanoseconds.
-
-## Releasing
-
-Versioning and publishing are driven by [changesets](https://github.com/changesets/changesets):
-
-1. Land your change with a changeset (`pnpm changeset` — pick the bump, write
-   the changelog entry, commit the generated file).
-2. `release.yml` collects pending changesets on `main` into a
-   "Version Packages" PR.
-3. Merging that PR bumps `cn`, updates `CHANGELOG.md`, and publishes to npm
-   with provenance — after the full gate set (typecheck, build, differential
-   suites at 300K fuzz, size gate) passes. Publishing authenticates via OIDC
-   trusted publishing; the package's npm settings list this repo + workflow
-   as a trusted publisher, and no npm token exists anywhere.
-
-The private `conformance` package is never versioned or published.
+When a changeset lands on `main`, a pull request called "Version Packages" is opened or updated. Merging it publishes the new version to npm.

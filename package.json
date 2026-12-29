@@ -1,39 +1,23 @@
 {
-  "name": "cn-workspace",
+  "name": "pico-cn-workspace",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@10.28.2",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "pnpm --filter pico-cn run build",
-    "compile-tables": "pnpm --filter pico-cn run compile-tables",
-    "test": "pnpm --filter pico-cn run build && pnpm --filter conformance run test",
-    "test:src": "pnpm --filter conformance run test:src",
-    "bench": "pnpm --filter conformance run bench",
-    "bench:corpus": "pnpm --filter conformance run bench:corpus",
-    "size": "pnpm --filter conformance run size",
-    "report": "pnpm --filter conformance run report",
-    "vendor-config": "pnpm --filter conformance run vendor-config",
-    "typecheck": "pnpm --filter pico-cn exec tsc",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format:write": "prettier --write . --cache",
-    "format:check": "prettier --check . --cache",
-    "changeset": "changeset",
-    "release": "pnpm run typecheck && pnpm run test && pnpm run size && changeset publish",
-    "speedlab": "pnpm --filter conformance run speedlab"
-  },
-  "engines": {
-    "node": ">=20"
+    "bench": "bun run --cwd packages/conformance bench",
+    "bench:corpus": "bun run --cwd packages/conformance bench:corpus",
+    "check:package": "bun run --cwd packages/cn check:package",
+    "size": "bun run --cwd packages/conformance size"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^0.5.1",
-    "@changesets/cli": "^3.0.1",
-    "@eslint/js": "^10.0.1",
-    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
-    "eslint": "^10.9.1",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.11.0",
-    "prettier": "^3.9.6",
-    "typescript-eslint": "^8.68.0"
-  }
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@changesets/cli": "^3.2.0",
+    "@types/bun": "^1.5.0",
+    "publint": "^0.3.25",
+    "typescript": "^7.1.2"
+  },
+  "packageManager": "bun@1.5.0"
 }

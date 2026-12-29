@@ -1,0 +1,9 @@
+[lint]
+typeAware = true
+maxWarnings = 0
+
+[fmt]
+ignorePatterns = [
+  "CHANGELOG.md", # written by Changesets
+  "packages/conformance/corpora/*.json", # 9 MB of data
+]

@@ -1,13 +1,16 @@
-export { clsx, cn, twJoin, twMerge } from "./pico.js"
-export { createEngine } from "./engine.js"
+import { clsx, twJoin } from "./join.ts";
+import { mergeString } from "./merge.ts";
+import type { ClassNameValue, ClassValue } from "./types.ts";
 
-// Custom configs live at "cn/config" (createCn, createTwMerge, fromTheme,
-// validators) — a separate entry so the compiler and default-config data
-// never enter this one's bundle graph. Compiled project tables pair with
-// createCn from "cn/engine". Types come from compiler.ts, not config.ts:
-// importing config.ts here would split its declarations into a shared chunk
-// whose filename can collide with the `cn/config` entry's own d.ts.
-export type { CnConfig, ConfigExtension, CreateCnInput } from "./compiler.js"
+/** Joins class names like `clsx`, then removes the Tailwind classes that a later one overrides. */
+export const cn = (...inputs: ClassValue[]): string =>
+  mergeString(clsx(...inputs));
+
+/** Like tailwind-merge's `twMerge`: takes strings and nested arrays, but not objects. */
+export const twMerge = (...inputs: ClassNameValue[]): string =>
+  mergeString(twJoin(...inputs));
+
+export { clsx, twJoin };
 
 export type {
   ClassArray,
@@ -15,9 +18,4 @@ export type {
   ClassNameArray,
   ClassNameValue,
   ClassValue,
-  CnFunction,
-  Engine,
-  EngineOptions,
-  Tables,
-  ValidatorImpls,
-} from "./types.js"
+} from "./types.ts";

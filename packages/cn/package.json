@@ -1,109 +1,51 @@
 {
   "name": "pico-cn",
   "version": "0.1.0",
-  "description": "Size-first Tailwind class merging with clsx-compatible inputs.",
-  "license": "MIT",
+  "description": "clsx and tailwind-merge in one small function.",
+  "keywords": [
+    "classnames",
+    "clsx",
+    "cn",
+    "tailwind",
+    "tailwind-merge",
+    "tailwindcss"
+  ],
+  "homepage": "https://github.com/DaniGuardiola/pico-cn#readme",
+  "bugs": "https://github.com/DaniGuardiola/pico-cn/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DaniGuardiola/pico-cn.git",
     "directory": "packages/cn"
   },
+  "license": "MIT",
+  "author": {
+    "name": "Dani Guardiola",
+    "email": "github.contact@alias.dio.la",
+    "url": "https://dio.la/"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./package.json": "./package.json",
     ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    },
-    "./engine": {
-      "import": {
-        "types": "./dist/engine.d.ts",
-        "default": "./dist/engine.js"
-      },
-      "require": {
-        "types": "./dist/engine.d.cts",
-        "default": "./dist/engine.cjs"
-      }
-    },
-    "./tables": {
-      "import": {
-        "types": "./dist/tables.d.ts",
-        "default": "./dist/tables.js"
-      },
-      "require": {
-        "types": "./dist/tables.d.cts",
-        "default": "./dist/tables.cjs"
-      }
-    },
-    "./config": {
-      "import": {
-        "types": "./dist/config.d.ts",
-        "default": "./dist/config.js"
-      },
-      "require": {
-        "types": "./dist/config.d.cts",
-        "default": "./dist/config.cjs"
-      }
-    },
-    "./compiler": {
-      "import": {
-        "types": "./dist/compiler.d.ts",
-        "default": "./dist/compiler.js"
-      },
-      "require": {
-        "types": "./dist/compiler.d.cts",
-        "default": "./dist/compiler.cjs"
-      }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./lite": {
-      "import": {
-        "types": "./dist/lite.d.ts",
-        "default": "./dist/lite.js"
-      },
-      "require": {
-        "types": "./dist/lite.d.cts",
-        "default": "./dist/lite.cjs"
-      }
+      "types": "./dist/lite.d.ts",
+      "default": "./dist/lite.js"
     }
   },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "bin"
+    "src"
   ],
-  "scripts": {
-    "build": "tsdown && node scripts/check-dts.mjs",
-    "compile-tables": "node scripts/compile-tables.mjs",
-    "prepack": "node -e \"const fs=require('fs');fs.copyFileSync('../../README.md','README.md');fs.copyFileSync('../../LICENSE','LICENSE')\"",
-    "postpack": "node -e \"const fs=require('fs');fs.rmSync('README.md',{force:true});fs.rmSync('LICENSE',{force:true})\""
-  },
-  "keywords": [
-    "pico-cn",
-    "tailwind",
-    "tailwindcss",
-    "tailwind-merge",
-    "clsx",
-    "classnames",
-    "cn",
-    "class",
-    "merge"
-  ],
-  "devDependencies": {
-    "tsdown": "^0.12.0",
-    "typescript": "^5.7.0"
-  },
-  "bin": {
-    "cn": "./bin/cn.mjs"
-  },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check:package": "scripts/check-package.sh",
+    "prepack": "bun run build && cp ../../README.md ../../LICENSE ."
   }
 }

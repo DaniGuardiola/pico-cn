@@ -1,104 +1,72 @@
 # pico-cn
 
-Experimental, size-first alternative to `clsx` + `tailwind-merge`, based on
-[`shadcn-ui/cn`](https://github.com/shadcn-ui/cn) and my size-first work on
-[`tw-merge`](https://github.com/DaniGuardiola/tw-merge) from three years ago
-(2023).
-
-`pico-cn` keeps the familiar API while replacing the default compiled-table
-engine with a compact static classifier. Goal: minimum shipped JavaScript,
-accepting slower cold calls and a small number of compatibility gaps.
+`clsx` and `tailwind-merge` in 3.9 KB instead of 9 KB, minified and gzipped.
 
 ```ts
-import { cn } from "pico-cn"
+import { cn } from "pico-cn";
 
-cn("px-2 py-1", active && "bg-blue-500", { "text-white": active })
+cn("rounded border px-2", "border-red-500 px-4");
+// "rounded border border-red-500 px-4"
+
+cn("px-2 py-1", isActive && "bg-blue-500", { "text-white": isActive });
+// "px-2 py-1 bg-blue-500 text-white", or "px-2 py-1" if it isn't active
 ```
 
-## Current results
+It joins class names, and when two Tailwind CSS v4 classes set the same thing, the last one wins.
 
-Measured with Node 24 on 2026-09-03. Run `pnpm size` and `pnpm bench` to measure
-your machine.
+I replayed 144,265 `cn()` calls from 58 open source projects, and all but 24 give the same result as the original pair. 19 of those 24 have a broken class, like `text-`. [See every difference](https://github.com/DaniGuardiola/pico-cn/blob/main/docs/differences.md).
 
-| implementation        | minified | minified + gzip |
-| --------------------- | -------: | --------------: |
-| pico-cn               |  ~9.5 KB |         ~3.6 KB |
-| upstream cn           |   ~27 KB |          ~11 KB |
-| clsx + tailwind-merge |   ~27 KB |         ~8.6 KB |
-
-## Performance
-
-Like upstream `cn`, each implementation and workload runs in an isolated
-process with its own warmup. Results use the best of five timed blocks.
-
-| scenario                              | pico-cn | clsx + tailwind-merge | pico vs pair | upstream cn | pico vs cn  |
-| ------------------------------------- | ------: | --------------------: | ------------ | ----------: | ----------- |
-| common component call¹                |  104 ns |               55.5 ns | 1.9× slower  |      5.9 ns | 18× slower  |
-| same classes as last render           |  8.5 ns |                9.8 ns | 1.2× faster  |      4.8 ns | 1.8× slower |
-| 256 recurring strings (cache fits)    | 11.9 ns |               12.6 ns | 1.1× faster  |      4.9 ns | 2.4× slower |
-| 257 recurring strings (cache cliff)   | 3.25 µs |               10.6 ns | 307× slower  |      5.0 ns | 650× slower |
-| 8k recurring strings                  | 3.43 µs |               1.69 µs | 2.0× slower  |     11.1 ns | 309× slower |
-| cold render, many arbitrary values    | 3.90 µs |               2.40 µs | 1.6× slower  |      690 ns | 5.6× slower |
-| cold render, SSR-style unique strings | 3.47 µs |               1.75 µs | 2.0× slower  |      283 ns | 12× slower  |
-
-¹ `cn(base, variant, condition && extra)` with stable class strings.
-
-These numbers show the intended trade-off: pico-cn dramatically cuts shipped
-JavaScript and remains competitive while its 256-entry cache fits the working
-set. Crossing that boundary causes wholesale cache churn; upstream `cn` also
-has a much faster uncached engine and a larger cache. Component calls, cold
-inputs, and large working sets therefore expose substantial slowdowns.
-Microbenchmark timings vary by machine; run `pnpm bench` for local results.
-
-Upstream conformance suite remains intact:
-
-- 56,351 / 56,353 main differential checks pass (99.996%).
-- clsx, clsx/lite, and twJoin parity: 60,005 / 60,005.
-- custom config: 5,061 / 5,061.
-- CLI: 57 / 57.
-- hardening and bounds regressions: 5 / 5.
-- 300,000-case grammar fuzz suite stays visible in CI and currently reports
-  expected mismatches for unsupported or deliberately simplified edge cases.
-
-## Trade-offs vs full `cn`
-
-`pico-cn` optimizes shipped size, not raw speed or exhaustive compatibility.
-Compared with full upstream `cn`:
-
-- its default bundle is about 3.5 KB gzip instead of 11 KB;
-- its compact classifier is slower, especially for cold inputs or working sets
-  larger than its 256-entry cache;
-- it covers common Tailwind v4 utilities and passes 99.996% of the main
-  differential suite, but full `cn` covers the remaining edge cases too;
-- its default path does not expose full configuration. Importing
-  `pico-cn/config` or `pico-cn/engine` restores the full engine and its advanced
-  configuration support, along with its larger size.
-
-## Commands
+## Install
 
 ```sh
-pnpm install
-pnpm build
-pnpm test
-pnpm size
-pnpm bench
-pnpm report
+npm install pico-cn
 ```
 
-`pnpm test` intentionally preserves upstream's strict parity behavior and can
-fail when a documented size trade-off is exercised. GitHub Actions runs core
-gates separately and presents full compatibility failures without hiding them.
+If you use shadcn/ui, replace the function in `lib/utils.ts`:
 
-## CI
+```ts
+export { cn } from "pico-cn";
+```
 
-- core tests run on Node 20, 22, and 24;
-- compatibility suites run as visible, non-blocking reports;
-- every pull request gets bundle-size and performance output in its workflow
-  summary;
-- scheduled runs replay 144,265 real calls from 58 repositories.
+It's ESM only. In Node.js, it needs version 22.12 or later.
 
-## License and credits
+## What's inside
 
-MIT. Original `cn` engine and test infrastructure by shadcn-ui contributors.
-Size-first classifier approach based on my work on `tw-merge` from three years
-ago (2023). See repository history and `LICENSE` for details.
+| Import                     | Same as                               |
+| -------------------------- | ------------------------------------- |
+| `cn` from `pico-cn`        | `twMerge(clsx(...))`                  |
+| `twMerge`, `twJoin`        | the ones from `tailwind-merge`        |
+| `clsx` from `pico-cn`      | `clsx`                                |
+| `clsx` from `pico-cn/lite` | `clsx/lite`, which only joins strings |
+
+You can also [use it in place of the originals in your dependencies](https://github.com/DaniGuardiola/pico-cn/blob/main/docs/aliasing.md).
+
+## Before you switch
+
+- There is no configuration. If you use `extendTailwindMerge`, stay with `tailwind-merge`.
+- A class of yours that looks like a utility can be removed. For example, `float-animation` doesn't survive next to `float-left`.
+- If speed matters more to you than size, use [`cn`](https://github.com/shadcn-ui/cn).
+
+## Size and speed
+
+|                                            | pico-cn | clsx + tailwind-merge |      cn |
+| ------------------------------------------ | ------: | --------------------: | ------: |
+| Size, minified                             |  8.6 KB |               30.2 KB | 26.4 KB |
+| Size, minified and gzipped                 |  3.9 KB |                9.0 KB | 10.8 KB |
+| `cn(base, variant, condition && extra)`    |  121 ns |                 98 ns |   16 ns |
+| 257 strings, over and over                 |   24 ns |                 28 ns |   15 ns |
+| 50,000 different strings, like in a server |  2.7 µs |                2.8 µs |  0.8 µs |
+| 50,000 strings, all with arbitrary values  |  6.9 µs |                3.8 µs |  1.3 µs |
+
+Time per call, on an Apple M3 Max with Node.js 26, compared with clsx 2.1.1, tailwind-merge 3.7.3 and cn 0.5.2. With the code of each of the 58 projects, pico-cn is faster than the pair in most. In the slowest one, it takes about 1.4 times as long.
+
+## More
+
+- [How it works](https://github.com/DaniGuardiola/pico-cn/blob/main/docs/how-it-works.md)
+- [Development](https://github.com/DaniGuardiola/pico-cn/blob/main/docs/development.md)
+
+## Credits
+
+The idea of merging with a small static table comes from my work on [`tw-merge`](https://github.com/DaniGuardiola/tw-merge) in 2023. This repository started as a copy of [`shadcn-ui/cn`](https://github.com/shadcn-ui/cn), and the groups of utilities come from [`tailwind-merge`](https://github.com/dcastil/tailwind-merge).
+
+MIT license.
